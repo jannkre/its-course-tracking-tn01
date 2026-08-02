@@ -1,0 +1,131 @@
+// Prisma schema for ITS Course Tracking
+//
+// Entities (see README "Data Model"):
+//   Course   – a workshop/course template: title, description, agenda, level
+//   Session  – a scheduled instance of a course: dates, location, capacity
+//   Trainer  – person delivering a session
+//   User     – account holder who browses and books
+//   Booking  – links a user to a session (a reserved seat)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite keeps the dev/test setup dependency-free: the whole database is the
+// single file prisma/dev.db, created by `pnpm db:setup`. The path is written
+// out here on purpose rather than read from an env var, so a fresh clone runs
+// without any configuration. Swap it for env("DATABASE_URL") if you ever need
+// to point an environment somewhere else.
+//
+// Two consequences for this schema:
+//   1. SQLite has no enum type, so the enum-like columns are plain String.
+//      The allowed values are documented per field and enforced on write by
+//      the zod schemas in src/validation.ts.
+//   2. SQLite has no array type, so string lists are stored as Json (the same
+//      way `agenda` already was) and come back as real arrays.
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Course {
+  id            String      @id @default(cuid())
+  title         String
+  slug          String      @unique
+  /// Short summary shown in the catalog and detail header.
+  description   String
+  /// Long-form overview rendered as Markdown on the detail page.
+  overview      String?
+  /// Bullet list of learning outcomes ("what you'll learn"): Json string[].
+  objectives    Json     @default("[]")
+  /// Bullet list of prerequisites / required prior knowledge: Json string[].
+  prerequisites Json     @default("[]")
+  /// Bullet list describing the teaching / learning methodology: Json string[].
+  methodology   Json     @default("[]")
+  /// Free-text description of the intended audience.
+  audience      String?
+  /// Structured agenda: [{ time, title, description? }, ...]
+  agenda        Json     @default("[]")
+  /// One of: BEGINNER | INTERMEDIATE | ADVANCED
+  level         String   @default("BEGINNER")
+  /// Total duration in hours
+  durationHours Int
+  /// Price in EUR cents
+  priceCents    Int      @default(0)
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions Session[]
+
+  @@index([published])
+}
+
+model Trainer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  bio       String?
+  /// Areas of expertise: Json string[].
+  expertise Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+  /// Optional login account for this trainer (a trainer may exist without one).
+  user     User?
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId     String
+  trainer      Trainer  @relation(fields: [trainerId], references: [id], onDelete: Restrict)
+  trainerId    String
+  startsAt     DateTime
+  endsAt       DateTime
+  /// One of: ON_SITE | REMOTE
+  locationType String   @default("ON_SITE")
+  /// Address (ON_SITE) or meeting URL (REMOTE)
+  location     String
+  capacity     Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([courseId, startsAt])
+  @@index([trainerId])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  /// One of: LEARNER | ADMIN | TRAINER
+  role         String   @default("LEARNER")
+  /// Set for TRAINER accounts: links the login to a Trainer profile.
+  trainer      Trainer? @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  trainerId    String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  bookings Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sessionId String
+  /// One of: CONFIRMED | CANCELLED
+  status    String   @default("CONFIRMED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// A user can hold at most one booking per session.
+  @@unique([userId, sessionId])
+  @@index([sessionId, status])
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+coverage/
+.turbo/
+apps/api/generated/
+
+# Local SQLite database (recreate with `pnpm db:setup`)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

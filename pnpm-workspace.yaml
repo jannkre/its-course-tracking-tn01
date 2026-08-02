@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Approved up front so `pnpm install` needs no follow-up: Prisma generates its
+# client in a postinstall hook, esbuild installs its platform binary.
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - esbuild
+  - prisma

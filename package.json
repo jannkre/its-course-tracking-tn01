@@ -1,0 +1,23 @@
+{
+  "name": "its-course-tracking",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Full-stack app for booking workshops and courses",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "db:setup": "pnpm --filter @its/api db:setup",
+    "db:reset": "pnpm --filter @its/api db:reset",
+    "db:studio": "pnpm --filter @its/api db:studio",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  }
+}

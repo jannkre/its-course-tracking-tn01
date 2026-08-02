@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/*
+ * Corporate design tokens modelled on it-schulungen.com.
+ * Colors extracted from the live site: corporate blue for links / section
+ * bars, orange for primary CTAs, green for booking actions, a light blue-grey
+ * page background, and Arial as the base typeface.
+ */
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+
+  /* Brand */
+  --color-brand-blue: #306090;
+  --color-brand-blue-dark: #24486c;
+  --color-brand-blue-light: #3a6b9d;
+  --color-brand-orange: #ff9c01;
+  --color-brand-orange-dark: #e88a00;
+  --color-brand-green: #65a906;
+  --color-brand-green-dark: #588f06;
+  --color-brand-red: #ff6060;
+
+  /* Surfaces & neutrals */
+  --color-page: #f0f1f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fafafa;
+  --color-accent-soft: #eef6ff;
+  --color-ink: #444444;
+  --color-ink-muted: #777777;
+  --color-line: #dddddd;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+}
